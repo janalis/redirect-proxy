@@ -102,7 +102,9 @@ fn is_loop(r: Rule) -> Bool {
   // its path with those conditions: left to the redirect loop check
   r.query == ""
   && {
-    r.target == r.source
+    // a target that starts with `//` names a host: the same text as a
+    // source that starts with `//` is another URL
+    { r.target == r.source && !string.starts_with(r.target, "//") }
     || {
       r.host != "*"
       && {

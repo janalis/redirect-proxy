@@ -141,6 +141,16 @@ pub fn conflicts_are_rejected_test() {
   let assert Error([loop]) =
     store_support.create(s, new_rule("/loop", "/loop"), by: "t")
   assert string.contains(loop, "redirects to itself")
+  // a path that starts with `//`, sent to the host it names: no loop
+  let assert Ok(_) =
+    store_support.create(
+      s,
+      Rule(
+        ..new_rule("//cdn.example.com/lib.js", "//cdn.example.com/lib.js"),
+        host: "www.example.com",
+      ),
+      by: "t",
+    )
 }
 
 pub fn rules_that_never_match_are_refused_test() {
