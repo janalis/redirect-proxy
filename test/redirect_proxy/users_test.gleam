@@ -69,11 +69,12 @@ pub fn rehash_keeps_a_password_changed_meanwhile_test() {
   assert bob.password_hash == reset
 }
 
-/// The server records its own changes as `system`, and the command line's
-/// as `cli`: no account can take those names.
+/// The server records its own changes as `system`, the command line's as
+/// `cli` and the file watcher's reloads as `watch`: no account can take
+/// those names.
 pub fn built_in_actor_names_are_reserved_test() {
   let s = settings()
-  ["system", "cli", " System "]
+  ["system", "cli", "watch", " System "]
   |> list.each(fn(name) {
     let assert Error(_) = users.create(s, name, "x", by: "t")
   })

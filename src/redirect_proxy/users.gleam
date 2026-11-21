@@ -320,9 +320,10 @@ pub fn validate_username(username: String) -> Result(Nil, String) {
 }
 
 /// The actors the audit log records for changes no user made: the server
-/// (`system`) and the command line (`cli`). Accounts stored before they
-/// were reserved still load.
-const built_in_actors = ["system", "cli"]
+/// (`system`), the command line (`cli`) and the file watcher's reloads
+/// (`watch`; SIGHUP's, `signal:SIGHUP`, is no possible username). Accounts
+/// stored before they were reserved still load.
+const built_in_actors = ["system", "cli", "watch"]
 
 // --- persistence ------------------------------------------------------------
 
