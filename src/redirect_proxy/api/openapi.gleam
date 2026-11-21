@@ -799,7 +799,10 @@ fn paths(registry: List(Deprecation), oauth: ApiOAuthConfig) -> Json {
                   // any media type is read (see the body): never a 415
                   list.filter(body_errors(), fn(e) { e.0 != "415" }),
                   change_errors([
-                    #("400", "mode is not merge or replace."),
+                    #(
+                      "400",
+                      "mode is not merge or replace, or dry_run not true or false.",
+                    ),
                     #("412", "The rules changed since the If-Match version."),
                     #(
                       "428",
