@@ -73,6 +73,25 @@ pub fn access_log_test() {
   assert string.contains(miss, "\"GET /missing HTTP/1.1\" 404 9 \"-\"")
 }
 
+/// The protocol logged is the request's: HTTP/1.0 or HTTP/1.1.
+pub fn access_log_records_the_request_protocol_test() {
+  let env = boot(config.default())
+  let assert Ok(#(_, port)) = string.split_once(env.redirect, "127.0.0.1:")
+  let assert Ok(port) = int.parse(port)
+  let _ =
+    raw_exchange(port, [<<"GET /old HTTP/1.0\r\nhost: a.test\r\n\r\n":utf8>>])
+  let assert [line] = access_lines(env.dir, 1)
+  assert string.contains(line, "\"GET /old HTTP/1.0\" 301 ")
+  let _ =
+    raw_exchange(port, [
+      <<
+        "GET /missing HTTP/1.1\r\nhost: a.test\r\nconnection: close\r\n\r\n":utf8,
+      >>,
+    ])
+  let assert [_, line] = access_lines(env.dir, 2)
+  assert string.contains(line, "\"GET /missing HTTP/1.1\" 404 ")
+}
+
 pub fn access_log_json_test() {
   let d = config.default()
   let env =

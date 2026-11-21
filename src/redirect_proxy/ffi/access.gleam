@@ -32,6 +32,11 @@ pub fn header(
   name: String,
 ) -> Result(String, Nil)
 
+/// The protocol of the request this process handles (`HTTP/1.0` or
+/// `HTTP/1.1`), as the redirect listener read it.
+@external(erlang, "redirect_proxy_access_ffi", "protocol")
+pub fn protocol() -> String
+
 // --- escaping ---------------------------------------------------------------
 
 @external(erlang, "redirect_proxy_access_ffi", "escape_default")

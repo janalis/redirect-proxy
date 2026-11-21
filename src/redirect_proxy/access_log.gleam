@@ -190,7 +190,7 @@ pub fn record(
       host: access_ffi.header(req.headers, "host") |> result.unwrap(req.host),
       path: req.path,
       query: option.unwrap(req.query, ""),
-      protocol: "HTTP/1.1",
+      protocol: access_ffi.protocol(),
       status: resp.status,
       bytes: case req.method {
         http.Head -> 0

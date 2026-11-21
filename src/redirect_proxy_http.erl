@@ -105,6 +105,9 @@
 %% atomics: the second of the last warning of each kind (?UPSTREAM_LOG...,
 %% in redirect_proxy_http.hrl)
 -define(WARNED, {?MODULE, warned}).
+%% The process dictionary key of the version of the request being handled
+%% (`redirect_proxy_access_ffi:protocol/0` reads it).
+-define(VERSION_KEY, redirect_proxy_http_version).
 
 %% The pg scope, and group, of the redirect listeners (`drain/0`).
 -define(SCOPE, redirect_proxy_listeners).
@@ -1036,6 +1039,10 @@ lower(C) -> C.
 respond(Request0, Version, Close0, Rest,
         #conn{handler = Handler, peer = Peer} = C) ->
     Request = setelement(4, Request0, Peer),
+    %% the request's version, for its access log line (Gleam's request has
+    %% no field for it): read by `redirect_proxy_access_ffi:protocol/0` in
+    %% this process, where the request is handled and logged
+    put(?VERSION_KEY, Version),
     Head = element(2, Request) =:= head,
     case call(Handler, Request) of
         {ok, {answer, {response, Status, Headers, Body}}} ->
