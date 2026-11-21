@@ -573,7 +573,8 @@ fn find(
   path: String,
   query: String,
 ) -> Result(matcher.Match, Nil) {
-  // `//` parses as an empty authority and an empty path
+  // no path: the root (the listener passes every path as sent, `//`
+  // included)
   let path = case path {
     "" -> "/"
     p -> p

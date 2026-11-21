@@ -192,6 +192,29 @@ pub fn preserved_queries_keep_browser_characters_test() {
   assert !string.contains(received, "location")
 }
 
+/// A request path that starts with `//` is matched as sent: rules for
+/// such paths (left by old links) apply.
+pub fn paths_starting_with_two_slashes_are_matched_as_sent_test() {
+  let env = boot(config.default())
+  let assert Ok(Nil) =
+    simplifile.write(
+      env.dir <> "/redirects.json",
+      "[{\"match\": \"prefix\", \"source\": \"//legacy/\", \"target\": \"/new/$1\"}]",
+    )
+  let assert Ok(Nil) = reload_rules(env)
+  let assert Ok(#(_, port)) = string.split_once(env.redirect, "127.0.0.1:")
+  let assert Ok(port) = int.parse(port)
+  let assert Ok(received) =
+    raw_exchange(port, [
+      <<
+        "GET //legacy/x HTTP/1.1\r\nhost: a.test\r\nconnection: close\r\n\r\n":utf8,
+      >>,
+    ])
+    |> bit_array.to_string
+  assert string.starts_with(received, "HTTP/1.1 301 ")
+  assert string.contains(received, "\r\nlocation: /new/x\r\n")
+}
+
 pub fn unread_bodies_close_the_connection_test() {
   let env = boot(config.default())
   let assert Ok(#(_, port)) = string.split_once(env.redirect, "127.0.0.1:")
