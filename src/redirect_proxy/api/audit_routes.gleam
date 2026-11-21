@@ -31,8 +31,7 @@ pub fn audit_log(req: Request, ctx: Context) -> Response {
       value ->
         audit.parse_bound(value)
         |> result.replace_error(problem.bad_request(
-          name
-          <> " must be an RFC 3339 date-time (2026-11-06T12:00:00Z) or a date (2026-11-06).",
+          name <> " must be " <> audit.bound_hint <> ".",
         ))
     }
   }

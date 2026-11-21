@@ -47,9 +47,13 @@ pub fn import_rules(req: Request, ctx: Context, s: Session) -> Response {
     Ok(file) -> simplifile.read(file.path) |> result.replace_error(Nil)
     Error(Nil) -> Ok("")
   }
-  let fail = fn(errors) {
-    html(422, import_export_view.import_export(s, features(ctx), None, errors))
+  let fail_as = fn(status, errors) {
+    html(
+      status,
+      import_export_view.import_export(s, features(ctx), None, errors),
+    )
   }
+  let fail = fail_as(422, _)
   // errors of the request or the document, not of a field
   let fail_with = fn(messages) { fail(list.map(messages, field_error.general)) }
   // a merge unless the form says otherwise; any other mode is an error,
@@ -75,16 +79,13 @@ pub fn import_rules(req: Request, ctx: Context, s: Session) -> Response {
   // the form may be longer (`web.limit_body`): the rules are not
   let max_bytes = ctx.config.api.max_body_bytes
   use <- bool.lazy_guard(string.byte_size(content) > max_bytes, fn() {
-    html(
-      413,
-      import_export_view.import_export(s, features(ctx), None, [
-        field_error.general(
-          "The rules are larger than "
-          <> int.to_string(max_bytes)
-          <> " bytes (api.max_body_bytes).",
-        ),
-      ]),
-    )
+    fail_as(413, [
+      field_error.general(
+        "The rules are larger than "
+        <> int.to_string(max_bytes)
+        <> " bytes (api.max_body_bytes).",
+      ),
+    ])
   })
   let imported = fn(count) {
     wisp.redirect("/rules?flash=imported&count=" <> int.to_string(count))
