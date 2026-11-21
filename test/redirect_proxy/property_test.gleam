@@ -675,8 +675,8 @@ pub fn any_rule_csv_round_trip_test() {
     True -> rule_csv.to_spreadsheet_string(rules)
     False -> rule_csv.to_string(rules)
   }
-  let expected = list.map(rules, fn(r) { Rule(..r, id: string.trim(r.id)) })
-  assert rule_csv.parse_import(csv) == Ok(expected)
+  // ids too, spaces and all: the import resolves them (`resolve_ids`)
+  assert rule_csv.parse_import(csv) == Ok(rules)
 }
 
 /// Every field of every kind of rule survives the API's JSON

@@ -182,7 +182,9 @@ fn row_to_rule(
   Ok(
     Rule(
       ..defaults,
-      id: string.trim(get("id")),
+      // as given: the import trims the ids no current rule has
+      // (`imports.resolve_ids`), as for JSON
+      id: get("id"),
       host: case string.trim(get("host")) {
         "" -> defaults.host
         h -> h

@@ -9,6 +9,7 @@ import redirect_proxy/ffi/system as system_ffi
 import redirect_proxy/field_error.{FieldError}
 import redirect_proxy/matcher
 import redirect_proxy/rule.{Rule}
+import redirect_proxy/rule_csv
 import redirect_proxy/snapshot
 import redirect_proxy/store
 import redirect_proxy/store/rule_change
@@ -454,6 +455,31 @@ pub fn loaded_ids_with_spaces_import_again_test() {
       rule_change.Merge,
       by: "t",
     )
+}
+
+/// A CSV export of a rule whose id has spaces imports again into that rule,
+/// as a JSON one does.
+pub fn loaded_ids_with_spaces_import_again_from_csv_test() {
+  let dir = support.temp_dir()
+  let s = start(settings(dir, 0))
+  let spaced = Rule(..new_rule("/s", "/t"), id: " a")
+  let assert Ok(Nil) =
+    simplifile.write(dir <> "/redirects.json", listing.export([spaced]))
+  let assert Ok(_) = store.reload(s, by: "t")
+  let assert Ok(rules) =
+    rule_csv.parse(rule_csv.to_string([Rule(..spaced, target: "/u")]))
+  assert store_support.import_rules(s, rules, rule_change.Merge, by: "t")
+    == Ok(1)
+  let assert [updated] = store.all(s)
+  assert #(updated.id, updated.target) == #(" a", "/u")
+  // an id no rule has is trimmed, as in JSON
+  let assert Ok(rules) =
+    rule_csv.parse(
+      rule_csv.to_string([Rule(..new_rule("/f", "/t"), id: " b ")]),
+    )
+  assert store_support.import_rules(s, rules, rule_change.Merge, by: "t")
+    == Ok(1)
+  assert list.map(store.all(s), fn(r) { r.id }) == [" a", "b"]
 }
 
 /// A rule that starts later would loop once it starts: the loop is
