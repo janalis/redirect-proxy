@@ -223,13 +223,16 @@ pub fn change_password(req: Request, ctx: Context, s: Session) -> Response {
       "Only administrators can change another user's password.",
     )
   })
-  // where the form was: the users page (administrators) or the account page
-  let back = case admin {
+  // where the form was: the users page (which names the user) or the
+  // account page
+  let from_users_page =
+    admin && result.is_ok(list.key_find(form.values, "username"))
+  let back = case from_users_page {
     True -> "/users"
     False -> "/account"
   }
   let failed = fn(reason) {
-    case admin {
+    case from_users_page {
       True -> users_page(ctx, s, 422, None, [reason])
       False -> html(422, users_view.account(s, features(ctx), None, [reason]))
     }

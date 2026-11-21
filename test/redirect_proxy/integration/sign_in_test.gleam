@@ -673,6 +673,26 @@ pub fn viewer_role_test() {
   assert location(own) == "/account?flash=password_changed"
 }
 
+/// An administrator changing their own password on the account page stays
+/// there, as other users do: the users page is where they change others'.
+pub fn admins_change_their_password_on_the_account_page_test() {
+  let env = boot(config.default())
+  let #(cookie, csrf) = login(env)
+  let change = fn(current) {
+    post_form(env, "/account/password", cookie, [
+      #("csrf_token", csrf),
+      #("password", "a-brand-new-password"),
+      #("current_password", current),
+    ])
+  }
+  let wrong = change("not my password")
+  assert wrong.status == 422
+  assert string.contains(wrong.body, "Change your password")
+  let own = change(admin_password)
+  assert own.status == 303
+  assert location(own) == "/account?flash=password_changed"
+}
+
 pub fn editor_role_test() {
   let env = boot(config.default())
   let #(cookie, csrf) = login_with_role(env, "eddie", role.Editor)
