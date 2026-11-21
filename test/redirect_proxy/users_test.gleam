@@ -69,6 +69,18 @@ pub fn rehash_keeps_a_password_changed_meanwhile_test() {
   assert bob.password_hash == reset
 }
 
+/// The server records its own changes as `system`, and the command line's
+/// as `cli`: no account can take those names.
+pub fn built_in_actor_names_are_reserved_test() {
+  let s = settings()
+  ["system", "cli", " System "]
+  |> list.each(fn(name) {
+    let assert Error(_) = users.create(s, name, "x", by: "t")
+  })
+  let assert Error(_) = users.validate_username("cli")
+  assert users.count(s) == 0
+}
+
 pub fn last_user_cannot_be_deleted_test() {
   let s = settings()
   let assert Ok(_) = users.create(s, "one", "x", by: "t")

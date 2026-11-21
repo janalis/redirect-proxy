@@ -307,14 +307,20 @@ pub fn validate_username(username: String) -> Result(Nil, String) {
     && string.length(username) <= 64
     && string.to_graphemes(username)
     |> list.all(fn(c) { string.contains(allowed, c) })
-  case ok {
-    True -> Ok(Nil)
-    False ->
+  case ok, list.contains(built_in_actors, username) {
+    False, _ ->
       Error(
         "username must be 2-64 characters among a-z, 0-9, '.', '_', '@' and '-'",
       )
+    True, True -> Error("username " <> username <> " is reserved")
+    True, False -> Ok(Nil)
   }
 }
+
+/// The actors the audit log records for changes no user made: the server
+/// (`system`) and the command line (`cli`). Accounts stored before they
+/// were reserved still load.
+const built_in_actors = ["system", "cli"]
 
 // --- persistence ------------------------------------------------------------
 
