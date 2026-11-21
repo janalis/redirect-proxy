@@ -126,6 +126,18 @@ pub fn roles_test() {
   let assert Ok(Nil) = users.set_role(s, "root", role.Editor, by: "t")
 }
 
+/// With no local administrator (administrators sign in with SSO or a
+/// proxy header), local accounts can still be deleted.
+pub fn users_can_be_deleted_with_no_local_administrator_test() {
+  let s = settings()
+  let assert Ok(_) =
+    users.create_with_role(s, "viewer1", "h", role.Viewer, by: "t")
+  let assert Ok(_) =
+    users.create_with_role(s, "viewer2", "h", role.Editor, by: "t")
+  let assert Ok(Nil) = users.delete(s, "viewer1", by: "t")
+  assert users.count(s) == 1
+}
+
 /// Accounts stored before roles existed are administrators.
 pub fn users_without_a_role_are_admins_test() {
   let s = settings()

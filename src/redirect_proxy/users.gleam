@@ -277,9 +277,11 @@ pub fn delete(
   case list.partition(users, fn(u) { u.username == username }) {
     #([], _) -> Error("user " <> username <> " does not exist")
     #(_, []) -> Error("refusing to delete the last local user")
-    #(_, remaining) -> {
+    #(deleted, remaining) -> {
+      // as for a change of role: with no administrator to begin with,
+      // accounts can still go
       use <- bool.guard(
-        !has_admin(remaining),
+        has_admin(deleted) && !has_admin(remaining),
         Error("refusing to delete the last administrator"),
       )
       use Nil <- result.try(save(settings.path, remaining))
