@@ -217,7 +217,8 @@ pub fn login(req: Request, ctx: Context) -> Response {
     Error(seconds) -> {
       log.warning("login throttled for user=" <> who)
       audit_once_per_window(ctx.client_ip, seconds, fn() {
-        audit_auth(ctx, username, "auth.throttled", "local")
+        let #(actor, details) = login_actor(username)
+        audit_auth_with(ctx, actor, "auth.throttled", "local", details)
       })
       fail(
         "Too many failed attempts. Try again in a few minutes.",
@@ -278,16 +279,7 @@ pub fn login(req: Request, ctx: Context) -> Response {
         Ok(Error(Nil)) -> {
           end_password_check(ctx, username, receipts, Failed)
           log.warning("failed login for user=" <> who)
-          audit_login_failure(
-            ctx,
-            "local",
-            case users.validate_username(username) {
-              Ok(Nil) -> #(username, [])
-              // not a possible account: the name typed goes in the details,
-              // so that it cannot pass for an actor (`system`, `sso:...`)
-              Error(_) -> #("", [#("username", json.string(username))])
-            },
-          )
+          audit_login_failure(ctx, "local", login_actor(username))
           fail("Invalid username or password.", 401, username)
         }
       }
@@ -339,6 +331,16 @@ fn rehash_if_needed(
 /// Records a sign-in event in the audit trail, with the client address.
 fn audit_auth(ctx: Context, actor: String, action: String, method: String) {
   audit_auth_with(ctx, actor, action, method, [])
+}
+
+/// Who a sign-in that did not succeed is recorded as: the name typed when
+/// an account can have it, else no one, with the name in the details, so
+/// that it cannot pass for an actor (`system`, `sso:...`).
+fn login_actor(username: String) -> #(String, List(#(String, json.Json))) {
+  case users.validate_username(username) {
+    Ok(Nil) -> #(username, [])
+    Error(_) -> #("", [#("username", json.string(username))])
+  }
 }
 
 /// A failed sign-in: needs no credentials, so it goes through the audit

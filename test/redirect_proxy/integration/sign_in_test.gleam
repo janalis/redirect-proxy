@@ -157,6 +157,29 @@ pub fn login_failures_are_throttled_test() {
   assert list.length(throttled) == 1
 }
 
+/// A throttled sign-in records the name typed like a failed one does: a
+/// name no account can have cannot pass for an actor.
+pub fn throttled_sign_ins_record_no_made_up_actor_test() {
+  let env = boot(config.default())
+  let ip = net_ffi.throttle_address("127.0.0.1")
+  ratelimit.reset("login-ip:" <> ip)
+  ratelimit.reset("throttle-audited:" <> ip)
+  let attempt = fn() {
+    post_form(env, "/login", "", [
+      #("username", "client:deploy"),
+      #("password", "wrong"),
+    ]).status
+  }
+  let statuses = list.map(list.repeat(Nil, 11), fn(_) { attempt() })
+  assert list.last(statuses) == Ok(429)
+  let entries = audit.tail(env.dir <> "/audit.jsonl", 100)
+  let assert Ok(throttled) =
+    list.find(entries, fn(e) { e.action == "auth.throttled" })
+  assert throttled.actor == ""
+  assert string.contains(throttled.details, "client:deploy")
+  assert !list.any(entries, fn(e) { e.actor == "client:deploy" })
+}
+
 /// Attempts are counted before the password is hashed: a burst of parallel
 /// guesses gets no more than the limit (10 per account and address), and
 /// the hashes running at once are bounded (503 beyond).
