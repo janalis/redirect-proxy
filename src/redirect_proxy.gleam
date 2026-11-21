@@ -479,9 +479,14 @@ fn rules_validate(config_path: String, file: String) -> Result(Nil, String) {
       "cannot read " <> path <> ": " <> simplifile.describe_error(e)
     }),
   )
-  use rules <- result.try(
-    rule_csv.parse_import(content) |> result.map_error(string.join(_, "\n")),
-  )
+  use rules <- result.try(case file {
+    // the server's file: loading reads JSON only
+    "" ->
+      rule.file_from_string(content)
+      |> result.map_error(fn(e) { path <> ": " <> e })
+    _ ->
+      rule_csv.parse_import(content) |> result.map_error(string.join(_, "\n"))
+  })
   use valid <- result.try(
     case file {
       "" -> validate.validate_all(rules)

@@ -83,6 +83,16 @@ pub fn user_commands_test() {
   let assert Error(Nil) = users.get(settings, "dave")
 }
 
+/// The server's own file is checked as loading reads it: as JSON only.
+pub fn server_rules_are_validated_as_json_test() {
+  let #(dir, config_path) = setup()
+  let assert Ok(Nil) = simplifile.create_directory_all(dir <> "/data")
+  let assert Ok(Nil) =
+    simplifile.write(dir <> "/data/redirects.json", "source,target\n/a,/b\n")
+  let assert Error(_) =
+    redirect_proxy.run(["rules", "validate", "--config", config_path])
+}
+
 pub fn rules_commands_test() {
   let #(dir, config_path) = setup()
   let import_file = dir <> "/import.json"
