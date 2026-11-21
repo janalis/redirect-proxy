@@ -320,6 +320,8 @@ pub fn list_sort_links_and_invalid_filters_test() {
   assert api(env, Get, "/api/redirects?match=foo", token, "").status == 400
   assert api(env, Get, "/api/redirects?enabled=yes", token, "").status == 400
   assert api(env, Get, "/api/redirects?sort=colour", token, "").status == 400
+  // a direction names no field
+  assert api(env, Get, "/api/redirects?sort=-", token, "").status == 400
 }
 
 /// The sort fields are named as in the JSON of a rule; their earlier names

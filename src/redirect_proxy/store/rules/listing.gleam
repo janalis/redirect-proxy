@@ -98,7 +98,8 @@ pub fn sort(
   }
   let field = list.key_find(sort_aliases, field) |> result.unwrap(field)
   let compare = case field {
-    "" -> Ok(fn(_, _) { order.Eq })
+    // no sort given: the file's order (a lone `-` names no field)
+    "" if !descending -> Ok(fn(_, _) { order.Eq })
     "source" -> Ok(fn(a: Rule, b: Rule) { string.compare(a.source, b.source) })
     "host" -> Ok(fn(a: Rule, b: Rule) { string.compare(a.host, b.host) })
     "updated_at" ->
