@@ -853,6 +853,91 @@ pub fn applied_imports_are_what_was_previewed_test() {
   assert string.contains(file, "\"note\":\"a\\nb\"")
 }
 
+/// A file the import accepts (`api.max_body_bytes`) can be applied once
+/// previewed, though the form sends it back encoded, about 1.4 times as
+/// long; a larger one is refused.
+pub fn previewed_imports_near_the_limit_can_be_applied_test() {
+  let cfg = config.default()
+  let env =
+    boot(
+      config.Config(
+        ..cfg,
+        api: config.ApiConfig(..cfg.api, max_body_bytes: 4096),
+      ),
+    )
+  let #(cookie, csrf) = login(env)
+  let upload = fn(content) {
+    let boundary = "----import-test-boundary"
+    let part = fn(name, value) {
+      "--"
+      <> boundary
+      <> "\r\nContent-Disposition: form-data; name=\""
+      <> name
+      <> "\"\r\n\r\n"
+      <> value
+      <> "\r\n"
+    }
+    let body =
+      part("csrf_token", csrf)
+      <> part("mode", "replace")
+      <> "--"
+      <> boundary
+      <> "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"r.json\""
+      <> "\r\nContent-Type: application/json\r\n\r\n"
+      <> content
+      <> "\r\n--"
+      <> boundary
+      <> "--\r\n"
+    send(
+      http.Post,
+      env.admin <> "/import",
+      [
+        #("content-type", "multipart/form-data; boundary=" <> boundary),
+        #("origin", env.admin),
+        #("cookie", cookie),
+      ],
+      body,
+    )
+  }
+  let apply = fn(preview: response.Response(String)) {
+    post_form(env, "/import", cookie, [
+      #("csrf_token", csrf),
+      #("mode", "replace"),
+      #("step", "apply"),
+      #("version", hidden_value(preview.body, "version")),
+      #("content_base64", hidden_value(preview.body, "content_base64")),
+    ])
+  }
+  // rules of 43 bytes each (with their separator), until about `bytes`
+  let rules = fn(bytes) {
+    "["
+    <> list.index_map(list.repeat(Nil, bytes / 43), fn(_, i) { 1000 + i })
+    |> list.map(fn(i) {
+      "{\"source\":\"/near-limit" <> int.to_string(i) <> "\",\"target\":\"/t\"}"
+    })
+    |> string.join(",")
+    <> "]"
+  }
+  // 90% of the limit
+  let preview = upload(rules(3600))
+  assert preview.status == 200
+  assert apply(preview).status == 303
+  let assert Ok(file) = simplifile.read(env.dir <> "/redirects.json")
+  assert string.contains(file, "/near-limit1000")
+  // a pasted file past the limit is refused, encoded or not
+  let refused =
+    post_form(env, "/import", cookie, [
+      #("csrf_token", csrf),
+      #("mode", "replace"),
+      #("step", "apply"),
+      #(
+        "content_base64",
+        bit_array.base64_encode(bit_array.from_string(rules(5000)), True),
+      ),
+    ])
+  assert refused.status == 413
+}
+
 /// The rule history is in the audit log, for administrators only: editors
 /// get no link to a page they cannot open.
 pub fn history_link_is_for_administrators_test() {

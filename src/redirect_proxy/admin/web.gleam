@@ -162,14 +162,18 @@ pub type Context {
 
 /// Admin forms are small: anything larger is refused before it is read, so
 /// that unauthenticated requests (login) cannot make the server buffer
-/// megabytes. Imports carry a rules file and get the API's limit.
+/// megabytes. Imports carry a rules file and get the API's limit, checked
+/// on the rules themselves (`import_export.import_rules`): a previewed one
+/// comes back in base64 in a URL-encoded form, up to 4 times as long.
 const max_form_bytes = 65_536
 
 pub fn limit_body(req: Request, ctx: Context) -> Request {
   case wisp.path_segments(req) {
     ["import"] ->
       req
-      |> wisp.set_max_body_size(ctx.config.api.max_body_bytes)
+      |> wisp.set_max_body_size(
+        4 * ctx.config.api.max_body_bytes + max_form_bytes,
+      )
       |> wisp.set_max_files_size(ctx.config.api.max_body_bytes)
     _ ->
       req

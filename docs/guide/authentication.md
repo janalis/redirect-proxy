@@ -158,8 +158,10 @@ API clients are not affected: they have scopes (see [REST API](api)).
   is the forwarded one: otherwise every client has the proxy's address and
   one client's failures throttle everyone (the server warns at startup
   when `admin.public_url` is not on the machine and the list is empty).
-- **Input limits.** Admin forms are limited to 64 KB (imports: like the API,
-  `api.max_body_bytes`) and usernames to 64 bytes.
+- **Input limits.** Admin forms are limited to 64 KB, and usernames to 64
+  bytes. Imports are limited to `api.max_body_bytes` of rules, as in the
+  API. Their form may be up to 4 times as long, because a previewed import
+  is sent back encoded.
 - **HTTP headers.** A strict Content-Security-Policy (no inline scripts),
   `X-Frame-Options: DENY` and `nosniff`. When `admin.public_url` is
   `https://`, responses carry `Strict-Transport-Security` (so does the API
