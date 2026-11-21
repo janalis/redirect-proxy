@@ -1131,6 +1131,22 @@ pub fn watched_file_is_reloaded_test() {
   assert redirect("/watched") == Ok("/reloaded")
 }
 
+/// An empty file may be one being written (truncated, then filled): once
+/// it has stayed empty past the seconds a write takes, it is reported once,
+/// as any file that does not load, and the rules are kept.
+pub fn watched_file_left_empty_is_reported_once_test() {
+  let dir = support.temp_dir()
+  let s = store.Settings(..settings(dir, 0), watch_interval: 20)
+  use st <- with_watching_store(s)
+  let assert Ok(_) =
+    store_support.create(st, new_rule("/kept", "/rules"), by: "test")
+  let assert Ok(Nil) = simplifile.write(s.rules_path, "")
+  support.wait_until(fn() { reload_failures(dir) == 1 }, 6000)
+  process.sleep(200)
+  assert reload_failures(dir) == 1
+  assert redirect("/kept") == Ok("/rules")
+}
+
 @external(erlang, "test_log_ffi", "capture_stop")
 fn captured_logs() -> List(String)
 

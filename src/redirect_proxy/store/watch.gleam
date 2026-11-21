@@ -29,9 +29,16 @@ pub fn tick(state: State) -> State {
       )
       // the store's own writes leave the fingerprint unchanged
       case content {
-        Ok(content) if content != <<>> ->
-          changed(state, stamp, store_file.fingerprint(content))
-        Error(simplifile.Enoent) | Ok(_) -> State(..state, stamp:)
+        // an empty file may be one truncated, then filled: its stamp is
+        // not taken while recent, so that it is read again once settled,
+        // then taken for what it is, a file that does not load
+        Ok(<<>>) ->
+          case file_ffi.stamp_is_recent(stamp) {
+            True -> state
+            False -> changed(state, stamp, store_file.fingerprint(<<>>))
+          }
+        Ok(content) -> changed(state, stamp, store_file.fingerprint(content))
+        Error(simplifile.Enoent) -> State(..state, stamp:)
         // reported once per change of the file (its stamp stays
         // recent for a few ticks, read again at each)
         Error(e) -> {
