@@ -13,6 +13,7 @@ import gleam/option
 import gleam/string
 import redirect_proxy/cidr
 import redirect_proxy/config
+import redirect_proxy/ffi/text as text_ffi
 import redirect_proxy/proxy/http as proxy_http
 import redirect_proxy/proxy/server
 
@@ -244,7 +245,7 @@ pub fn get_is_forwarded_with_its_query_test() {
   assert f.status == 200
   assert f.error == option.None
   let assert Ok(#(_, body)) = string.split_once(text, "\r\n\r\n")
-  assert f.bytes == string.byte_size(body)
+  assert f.bytes == text_ffi.byte_size(body)
 }
 
 pub fn answered_requests_are_not_forwarded_test() {

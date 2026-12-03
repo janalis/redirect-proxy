@@ -17,6 +17,7 @@ import redirect_proxy/clients
 import redirect_proxy/config.{type Config}
 import redirect_proxy/ffi/access as access_ffi
 import redirect_proxy/ffi/crypto as crypto_ffi
+import redirect_proxy/ffi/text as text_ffi
 import redirect_proxy/http_security
 import redirect_proxy/log
 import redirect_proxy/oidc_provider as provider
@@ -341,7 +342,7 @@ pub fn flash_from_query(req: Request) -> Option(layout.Flash) {
 
 /// 1 to 32 lowercase ASCII letters, digits, `_` or `-`.
 fn is_word(value: String) -> Bool {
-  let size = string.byte_size(value)
+  let size = text_ffi.byte_size(value)
   size >= 1
   && size <= 32
   && list.all(string.to_utf_codepoints(value), fn(c) {

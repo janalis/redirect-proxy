@@ -14,6 +14,7 @@ import integration_support.{
   login_with_role, post_form, send,
 }
 import redirect_proxy/config
+import redirect_proxy/ffi/text as text_ffi
 import redirect_proxy/password
 import redirect_proxy/role
 import redirect_proxy/users
@@ -616,7 +617,7 @@ fn raw_post_form(
     "\r\ncookie: ",
     cookie:utf8,
     "\r\ncontent-type: application/x-www-form-urlencoded\r\ncontent-length: ",
-    int.to_string(string.byte_size(body)):utf8,
+    int.to_string(text_ffi.byte_size(body)):utf8,
     "\r\n\r\n",
     body:utf8,
   >>)

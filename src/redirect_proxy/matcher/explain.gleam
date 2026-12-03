@@ -166,7 +166,7 @@ fn resolution_order(rules: List(Rule), path: String) -> List(Rule) {
   list.flatten([
     exact_order(of(Exact)),
     of(Prefix)
-      |> list.map(fn(r) { #(r, string.byte_size(prefix_remainder(r, path))) })
+      |> list.map(fn(r) { #(r, text_ffi.byte_size(prefix_remainder(r, path))) })
       |> list.sort(fn(a, b) {
         int_compare(a.1, b.1)
         |> order.break_tie(int_compare({ a.0 }.priority, { b.0 }.priority))

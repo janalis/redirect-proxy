@@ -19,6 +19,7 @@ import redirect_proxy/clients
 import redirect_proxy/config
 import redirect_proxy/ffi/access as access_ffi
 import redirect_proxy/ffi/net as net_ffi
+import redirect_proxy/ffi/text as text_ffi
 import redirect_proxy/log
 import redirect_proxy/metrics
 import redirect_proxy/ratelimit
@@ -47,7 +48,7 @@ pub fn token_endpoint(req: Request, ctx: Context) -> Response {
     Ok(credentials) -> credentials
     Error(Nil) -> #(field("client_id"), field("client_secret"))
   }
-  let client_id = case string.byte_size(client_id) > 128 {
+  let client_id = case text_ffi.byte_size(client_id) > 128 {
     True -> ""
     False -> client_id
   }

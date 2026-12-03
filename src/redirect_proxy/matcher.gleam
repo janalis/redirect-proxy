@@ -504,7 +504,9 @@ fn drop_codepoints(rest: List(UtfCodepoint), bytes: Int) -> List(UtfCodepoint) {
       drop_codepoints(
         tail,
         bytes
-          - string.byte_size(string.lowercase(string.from_utf_codepoints([c]))),
+          - text_ffi.byte_size(
+          string.lowercase(string.from_utf_codepoints([c])),
+        ),
       )
     _, _ -> rest
   }
@@ -526,7 +528,7 @@ fn index(entries: List(#(String, a))) -> Index(a) {
 fn index_tree(groups: List(#(String, List(a)))) -> Index(a) {
   let lengths =
     groups
-    |> list.map(fn(group) { string.byte_size(group.0) })
+    |> list.map(fn(group) { text_ffi.byte_size(group.0) })
     |> list.unique
     |> list.sort(fn(a, b) { int.compare(b, a) })
   case list.length(lengths) <= leaf_lengths, list.last(lengths) {
@@ -534,7 +536,7 @@ fn index_tree(groups: List(#(String, List(a)))) -> Index(a) {
     False, Ok(shortest) -> {
       let #(here, longer) =
         list.partition(groups, fn(group) {
-          string.byte_size(group.0) == shortest
+          text_ffi.byte_size(group.0) == shortest
         })
       // every child has fewer lengths: the tree ends
       let children =
@@ -557,9 +559,15 @@ fn is_empty(index: Index(a)) -> Bool {
 fn candidates(index: Index(a), subject: String) -> List(a) {
   case index {
     Leaf(lengths:, entries:) ->
-      leaf_candidates(lengths, entries, subject, string.byte_size(subject), [])
+      leaf_candidates(
+        lengths,
+        entries,
+        subject,
+        text_ffi.byte_size(subject),
+        [],
+      )
     Node(length:, entries:, children:) ->
-      case string.byte_size(subject) < length {
+      case text_ffi.byte_size(subject) < length {
         // every key is at least `length` bytes long
         True -> []
         False -> {
@@ -658,7 +666,7 @@ pub fn normalise_request_host(host: String) -> String {
 fn drop_trailing_dots(host: String) -> String {
   case string.ends_with(host, ".") {
     True ->
-      drop_trailing_dots(text_ffi.byte_take(host, string.byte_size(host) - 1))
+      drop_trailing_dots(text_ffi.byte_take(host, text_ffi.byte_size(host) - 1))
     False -> host
   }
 }
@@ -753,7 +761,7 @@ fn lookup_normalised(
       // listener refuses those, the rule tester may not) matches no `*.`
       // rule
       let parents = case
-        matcher.wildcards && string.byte_size(host) <= max_host_bytes
+        matcher.wildcards && text_ffi.byte_size(host) <= max_host_bytes
       {
         True -> lookup_wildcards(matcher, host, path, other, query, vars)
         False -> Missed
@@ -860,7 +868,7 @@ fn lookup_wildcards(
         full ->
           text_ffi.byte_take(
             full,
-            string.byte_size(full) - string.byte_size(parent) - 1,
+            text_ffi.byte_size(full) - text_ffi.byte_size(parent) - 1,
           )
       }
       case
@@ -1061,7 +1069,7 @@ fn match_prefix(
       // A refused target leaves the request to the next candidate.
       found
       |> list.sort(fn(a, b) {
-        int.compare(string.byte_size(a.1), string.byte_size(b.1))
+        int.compare(text_ffi.byte_size(a.1), text_ffi.byte_size(b.1))
         |> order.break_tie(int.compare({ a.0 }.priority, { b.0 }.priority))
         |> order.break_tie(int.compare({ a.0 }.rank, { b.0 }.rank))
       })
@@ -1114,9 +1122,9 @@ fn remainder_after(
   path: String,
 ) -> String {
   case case_insensitive {
-    False -> text_ffi.byte_drop(path, string.byte_size(source))
+    False -> text_ffi.byte_drop(path, text_ffi.byte_size(source))
     // cut where the lower-cased prefix ends, in bytes, like the index
-    True -> drop_lowered(path, string.byte_size(string.lowercase(source)))
+    True -> drop_lowered(path, text_ffi.byte_size(string.lowercase(source)))
   }
 }
 

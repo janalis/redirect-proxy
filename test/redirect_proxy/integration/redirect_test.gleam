@@ -16,6 +16,7 @@ import integration_support.{
   reload_rules, send,
 }
 import redirect_proxy/config
+import redirect_proxy/ffi/text as text_ffi
 import simplifile
 
 pub fn redirect_listener_test() {
@@ -241,7 +242,7 @@ pub fn unread_bodies_close_the_connection_test() {
   let smuggled = "GET /blog/7 HTTP/1.1\r\nhost: a.test\r\n\r\n"
   let headers =
     "POST /old HTTP/1.1\r\nhost: a.test\r\ncontent-length: "
-    <> int.to_string(string.byte_size(smuggled))
+    <> int.to_string(text_ffi.byte_size(smuggled))
     <> "\r\n\r\n"
   let assert Ok(received) =
     raw_exchange(port, [<<headers:utf8>>, <<smuggled:utf8>>])

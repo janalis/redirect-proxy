@@ -489,7 +489,7 @@ pub fn valid_id_hint() -> String {
 pub fn is_valid_id(id: String) -> Bool {
   id != ""
   && !is_reserved_id(id)
-  && string.byte_size(id) <= 128
+  && text_ffi.byte_size(id) <= 128
   && string.to_utf_codepoints(id)
   |> list.all(fn(c) {
     let c = string.utf_codepoint_to_int(c)

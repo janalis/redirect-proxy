@@ -19,6 +19,7 @@ import redirect_proxy/config.{type ServerConfig}
 import redirect_proxy/ffi/ets as ets_ffi
 import redirect_proxy/ffi/net as net_ffi
 import redirect_proxy/ffi/system as system_ffi
+import redirect_proxy/ffi/text as text_ffi
 import redirect_proxy/listener
 import redirect_proxy/matcher
 import redirect_proxy/metrics
@@ -341,7 +342,7 @@ fn route(
     True -> Answered(health(), "")
     False -> {
       metrics.count(counts, metrics.Requests)
-      case string.byte_size(req.path) > config.max_path_bytes {
+      case text_ffi.byte_size(req.path) > config.max_path_bytes {
         True -> Answered(empty(414), "")
         False ->
           case

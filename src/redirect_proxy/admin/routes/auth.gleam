@@ -25,6 +25,7 @@ import redirect_proxy/admin/web.{
 import redirect_proxy/audit
 import redirect_proxy/config
 import redirect_proxy/ffi/net as net_ffi
+import redirect_proxy/ffi/text as text_ffi
 import redirect_proxy/log
 import redirect_proxy/metrics
 import redirect_proxy/password
@@ -207,10 +208,13 @@ pub fn login(req: Request, ctx: Context) -> Response {
     )
   }
   let ip_key = login_ip_key(ctx.client_ip)
-  use <- bool.lazy_guard(string.byte_size(username) > max_username_bytes, fn() {
-    ratelimit.record_failure(ip_key, login_window)
-    fail("Invalid username or password.", 401, "")
-  })
+  use <- bool.lazy_guard(
+    text_ffi.byte_size(username) > max_username_bytes,
+    fn() {
+      ratelimit.record_failure(ip_key, login_window)
+      fail("Invalid username or password.", 401, "")
+    },
+  )
   let who = log_value(username) <> " ip=" <> ctx.client_ip
 
   case start_password_check(req, ctx, username) {

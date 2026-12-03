@@ -14,6 +14,7 @@ import redirect_proxy/admin/web.{
   type Context, busy_page, features, flash_from_query, form_value, html,
   require_csrf_form, storage_page,
 } as _
+import redirect_proxy/ffi/text as text_ffi
 import redirect_proxy/field_error
 import redirect_proxy/rule_csv
 import redirect_proxy/store
@@ -78,7 +79,7 @@ pub fn import_rules(req: Request, ctx: Context, s: Session) -> Response {
   }
   // the form may be longer (`web.limit_body`): the rules are not
   let max_bytes = ctx.config.api.max_body_bytes
-  use <- bool.lazy_guard(string.byte_size(content) > max_bytes, fn() {
+  use <- bool.lazy_guard(text_ffi.byte_size(content) > max_bytes, fn() {
     fail_as(413, [
       field_error.general(
         "The rules are larger than "

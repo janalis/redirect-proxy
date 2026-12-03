@@ -26,6 +26,11 @@ pub fn split_lines(bits: BitArray) -> List(BitArray)
 
 // --- bytes ------------------------------------------------------------------
 
+/// The number of bytes of a string (its UTF-8 size), in constant time.
+/// `string.byte_size` was this binding before gleam_stdlib deprecated it.
+@external(erlang, "erlang", "byte_size")
+pub fn byte_size(string: String) -> Int
+
 /// The first `bytes` bytes of a string (all of it when shorter). The result
 /// may end inside a UTF-8 sequence: use it only as a lookup key.
 @external(erlang, "redirect_proxy_text_ffi", "binary_take")

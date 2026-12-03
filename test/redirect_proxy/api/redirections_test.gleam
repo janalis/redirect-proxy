@@ -18,6 +18,7 @@ import integration_support
 import redirect_proxy/api/rule_json as api_rule_json
 import redirect_proxy/config
 import redirect_proxy/ffi/file as file_ffi
+import redirect_proxy/ffi/text as text_ffi
 import redirect_proxy/rule
 import redirect_proxy/scope
 import simplifile
@@ -1033,7 +1034,7 @@ pub fn a_change_waiting_too_long_for_the_lock_answers_503_test() {
           "authorization: Bearer ",
           token:utf8,
           "\r\ncontent-type: application/json\r\ncontent-length: ",
-          int.to_string(string.byte_size(body)):utf8,
+          int.to_string(text_ffi.byte_size(body)):utf8,
           "\r\n\r\n",
           body:utf8,
         >>,
@@ -1113,7 +1114,7 @@ pub fn a_busy_store_answers_503_test() {
         "authorization: Bearer ",
         token:utf8,
         "\r\ncontent-type: application/json\r\ncontent-length: ",
-        int.to_string(string.byte_size(body)):utf8,
+        int.to_string(text_ffi.byte_size(body)):utf8,
         "\r\n\r\n",
         body:utf8,
       >>,
