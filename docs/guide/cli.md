@@ -84,6 +84,11 @@ defaults to **`admin`**: pass `--role` (before or after the name) for
 anyone else. The password is read from `RP_PASSWORD`, or prompted for
 twice; weak passwords are refused. See [Roles](authentication#roles).
 
+A username has 2 to 64 characters among `a-z`, `0-9`, `.`, `_`, `@` and
+`-` (upper case is lowered). `system`, `cli` and `watch` are reserved:
+the audit log names them as the actors of the changes no user made (the
+server, the command line and the file watcher).
+
 ## `user role`
 
 ```sh
