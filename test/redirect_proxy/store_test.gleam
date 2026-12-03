@@ -1157,6 +1157,23 @@ pub fn watched_file_left_empty_is_reported_once_test() {
   assert redirect("/kept") == Ok("/rules")
 }
 
+/// The same with a file dated in the future (a volume whose clock is
+/// ahead): it is not waited for until that time, but reported as soon as
+/// it has kept its stamp for a tick.
+pub fn watched_file_left_empty_in_the_future_is_reported_test() {
+  let dir = support.temp_dir()
+  let s = store.Settings(..settings(dir, 0), watch_interval: 20)
+  use st <- with_watching_store(s)
+  let assert Ok(_) =
+    store_support.create(st, new_rule("/kept", "/rules"), by: "test")
+  let assert Ok(Nil) = simplifile.write(s.rules_path, "")
+  set_mtime(s.rules_path, -600)
+  support.wait_until(fn() { reload_failures(dir) == 1 }, 6000)
+  process.sleep(200)
+  assert reload_failures(dir) == 1
+  assert redirect("/kept") == Ok("/rules")
+}
+
 @external(erlang, "test_log_ffi", "capture_stop")
 fn captured_logs() -> List(String)
 

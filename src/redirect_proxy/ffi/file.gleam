@@ -64,6 +64,12 @@ pub fn file_stamp(path: String) -> FileStamp
 @external(erlang, "redirect_proxy_file_ffi", "stamp_is_recent")
 pub fn stamp_is_recent(stamp: FileStamp) -> Bool
 
+/// Whether the file may still be being written: modified within two seconds
+/// of now. A time further in the future (a clock ahead) is taken as settled,
+/// where `stamp_is_recent` would hold until that time.
+@external(erlang, "redirect_proxy_file_ffi", "stamp_is_settling")
+pub fn stamp_is_settling(stamp: FileStamp) -> Bool
+
 /// Whether stamp `b` may be of the write of stamp `a`: the same file and
 /// size, its time moved forward by a second at most (a write in place may
 /// set it again after the content). Times have a one second resolution:

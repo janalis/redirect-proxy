@@ -31,9 +31,10 @@ pub fn tick(state: State) -> State {
       case content {
         // an empty file may be one truncated, then filled: its stamp is
         // not taken while recent, so that it is read again once settled,
-        // then taken for what it is, a file that does not load
+        // then taken for what it is, a file that does not load (filling
+        // it changes its size, so the wait only spares a false report)
         Ok(<<>>) ->
-          case file_ffi.stamp_is_recent(stamp) {
+          case file_ffi.stamp_is_settling(stamp) {
             True -> state
             False -> changed(state, stamp, store_file.fingerprint(<<>>))
           }

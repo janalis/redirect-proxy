@@ -7,7 +7,7 @@
     copy_file_as/2, data_dir_owner_mismatch/1, file_stamp/1, memo_file/2,
     memo_init/0,
     probe_writable_file/1,
-    same_write/2, set_tunable/2, stamp_is_recent/1, tunable/2,
+    same_write/2, set_tunable/2, stamp_is_recent/1, stamp_is_settling/1, tunable/2,
     with_file_lock/3, with_file_lock_detailed/3, with_lock/2
 ]).
 
@@ -324,6 +324,13 @@ same_write(_, _) -> false.
 %% time has a one second resolution) when it keeps the size and the inode.
 stamp_is_recent({_, MTime, _}) -> MTime >= os:system_time(second) - 2;
 stamp_is_recent(missing) -> false.
+
+%% Whether a write may still be under way: the stamp's time is within two
+%% seconds of now. Unlike stamp_is_recent, a time further in the future (a
+%% volume whose clock is ahead) is not, else it would be until that time.
+stamp_is_settling({_, MTime, _}) ->
+    abs(MTime - os:system_time(second)) =< 2;
+stamp_is_settling(missing) -> false.
 
 memo_file(Path, Fun) ->
     Stamp = file_stamp(Path),
