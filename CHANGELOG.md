@@ -36,6 +36,7 @@ from [Conventional Commits](https://www.conventionalcommits.org/).
 ### Dependencies
 
 * bump erlang from 29.1.2-alpine to 29.1.3-alpine ([#191](https://github.com/janalis/redirect-proxy/issues/191)) ([f7cc758](https://github.com/janalis/redirect-proxy/commit/f7cc758fc1a6f488fd8535fc551d17b2bae3872d))
+* update gleam_stdlib to 1.3.0 and lustre to 5.8.0 ([d0e46a9](https://github.com/janalis/redirect-proxy/commit/d0e46a942a1d7978fd097b65495e8fcd2a1103c0))
 
 
 ### Documentation
