@@ -38,7 +38,10 @@ RUN scripts/bundle.sh "${VERSION}" container --with-erts \
 # --- runtime ----------------------------------------------------------------
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 
-RUN apk add --no-cache libstdc++ libgcc ncurses-libs openssl zlib lksctp-tools \
+# The pinned digest lags Alpine's security releases (OpenSSL, BusyBox):
+# upgrade its packages so the image ships them, as the Trivy gate expects.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache libstdc++ libgcc ncurses-libs openssl zlib lksctp-tools \
  && apk --purge del apk-tools \
  && addgroup -S -g 10001 redirect-proxy \
  && adduser -S -D -H -u 10001 -G redirect-proxy -h /var/lib/redirect-proxy redirect-proxy \
