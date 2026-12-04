@@ -93,6 +93,44 @@ pub fn access_log_records_the_request_protocol_test() {
   assert string.contains(line, "\"GET /missing HTTP/1.1\" 404 ")
 }
 
+/// The admin and API listeners (mist) cannot serve HTTP/2: a request with
+/// prior knowledge is answered 505, not dropped, and logged as HTTP/2.0 with
+/// its method and path, by the listener it was meant for.
+pub fn admin_answers_http2_with_505_test() {
+  let d = config.default()
+  let env =
+    boot(
+      config.Config(
+        ..d,
+        access_log: config.AccessLogConfig(
+          ..d.access_log,
+          format: "$listener $request_method $uri $server_protocol $status $body_bytes_sent",
+          api: config.ListenerLogConfig(
+            ..d.access_log.api,
+            output: "{dir}/logs/api.log",
+          ),
+        ),
+      ),
+    )
+  let assert Ok(#(_, port)) = string.split_once(env.admin, "127.0.0.1:")
+  let assert Ok(port) = int.parse(port)
+  let authority = "127.0.0.1:" <> int.to_string(port)
+  let received =
+    raw_exchange(port, h2_request(authority, "GET", "/healthz?probe=1"))
+  assert h2_status(received) == 505
+  let assert ["admin GET /healthz HTTP/2.0 505 56"] = access_lines(env.dir, 1)
+  let received = raw_exchange(port, h2_request(authority, "HEAD", "/api/rules"))
+  assert h2_status(received) == 505
+  let assert ["api HEAD /api/rules HTTP/2.0 505 0"] =
+    lines_of(env.dir <> "/logs/api.log", 1)
+}
+
+@external(erlang, "test_net_ffi", "h2_request")
+fn h2_request(authority: String, method: String, path: String) -> List(BitArray)
+
+@external(erlang, "test_net_ffi", "h2_status")
+fn h2_status(received: BitArray) -> Int
+
 pub fn access_log_json_test() {
   let d = config.default()
   let env =

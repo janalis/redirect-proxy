@@ -114,11 +114,22 @@ pub fn wrap(
   handle: fn(Request(mist.Connection)) -> Response(mist.ResponseData),
   choose: fn(Request(mist.Connection)) -> #(Listener, Option(Settings)),
 ) -> fn(Request(mist.Connection)) -> Response(mist.ResponseData) {
-  fn(req) {
+  fn(req: Request(mist.Connection)) {
+    // mist takes HTTP/2 requests, but wisp reads bodies with `mist.stream`,
+    // which only reads HTTP/1 ones: the request would crash unanswered (the
+    // client left to time out, nothing logged)
+    let http2 = access_ffi.http2_request(req.body)
+    let req = case http2 {
+      True -> http2_target(req)
+      False -> req
+    }
     let #(listener, settings) = choose(req)
     let time_us = system_ffi.now_micros()
     let started = system_ffi.monotonic_micros()
-    let resp = handle(req)
+    let resp = case http2 {
+      True -> http2_refused()
+      False -> handle(req)
+    }
     let duration_us = system_ffi.monotonic_micros() - started
     metrics.observe(listener, duration_us)
     case settings {
@@ -140,6 +151,47 @@ pub fn wrap(
       }
     }
     resp
+  }
+}
+
+/// The answer to an HTTP/2 request: 505 HTTP Version Not Supported, for
+/// the client to try again over HTTP/1.1.
+fn http2_refused() -> Response(mist.ResponseData) {
+  response.new(505)
+  |> response.set_header("content-type", "text/plain; charset=utf-8")
+  |> response.set_body(
+    mist.Bytes(bytes_tree.from_string(
+      "HTTP/2 is not supported on this listener: use HTTP/1.1.\n",
+    )),
+  )
+}
+
+/// mist keeps an HTTP/2 request's pseudo-headers as headers (`:method`,
+/// `:path`, `:authority`), its method left GET and its path empty: the
+/// request as it is routed to a listener and logged.
+fn http2_target(req: Request(a)) -> Request(a) {
+  let req = case
+    access_ffi.header(req.headers, ":method") |> result.try(http.parse_method)
+  {
+    Ok(method) -> request.Request(..req, method:)
+    Error(Nil) -> req
+  }
+  let req = case access_ffi.header(req.headers, ":path") {
+    Ok(target) ->
+      case string.split_once(target, "?") {
+        Ok(#(path, query)) ->
+          request.Request(..req, path:, query: option.Some(query))
+        Error(Nil) -> request.Request(..req, path: target, query: option.None)
+      }
+    Error(Nil) -> req
+  }
+  case access_ffi.header(req.headers, "host") {
+    Ok(_) -> req
+    Error(Nil) ->
+      case access_ffi.header(req.headers, ":authority") {
+        Ok(authority) -> request.set_header(req, "host", authority)
+        Error(Nil) -> req
+      }
   }
 }
 

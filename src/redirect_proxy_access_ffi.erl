@@ -6,7 +6,7 @@
     start/4, stop/0, sync/0, emit/2, header/2,
     escape_default/1, escape_json/1, escape_newlines/1,
     time_local/1, time_iso8601/1, anonymize_ip/1, anonymize_peer/1,
-    peer_to_string/1, protocol/0,
+    peer_to_string/1, protocol/0, http2_request/1,
     time_cache_init/0
 ]).
 
@@ -88,11 +88,27 @@ emit(Listener, Line) ->
 %% The value of a header in a list of {Name, Value} pairs: list.key_find,
 %% in one BIF call rather than a closure call per pair.
 %% The protocol of the request this process handles: the version the
-%% redirect listener noted (`redirect_proxy_http`), HTTP/1.1 elsewhere.
+%% redirect listener (`redirect_proxy_http`) or http2_request/1 noted,
+%% HTTP/1.1 elsewhere (mist does not say which HTTP/1 version it read).
 protocol() ->
     case get(redirect_proxy_http_version) of
         {1, 0} -> <<"HTTP/1.0">>;
+        {2, 0} -> <<"HTTP/2.0">>;
         _ -> <<"HTTP/1.1">>
+    end.
+
+%% Whether a request to a mist listener came over HTTP/2: its connection's
+%% body (mist's `Connection`, body first) is a stream of DATA frames, where
+%% an HTTP/1 one starts with the bytes read after the head. Notes the
+%% version for protocol/0 when it did (mist handles each HTTP/2 stream in a
+%% process of its own).
+http2_request(Connection) ->
+    case element(2, Connection) of
+        {stream, _, _, _, _} ->
+            put(redirect_proxy_http_version, {2, 0}),
+            true;
+        _ ->
+            false
     end.
 
 header(Headers, Name) ->

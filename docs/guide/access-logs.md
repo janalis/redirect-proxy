@@ -34,6 +34,13 @@ refused, so session cookies and bearer tokens cannot end up in a log.
 Values are escaped like nginx `escape=default` (`"` becomes `\x22`); set
 `escape = "json"` to build your own JSON lines.
 
+`server_protocol`, and the version in `request`, is the one the client
+used: `HTTP/1.0` or `HTTP/1.1` on the redirect listener. The admin and
+API listeners log `HTTP/1.1` for both, because their HTTP server does not
+tell the two apart. They do not serve HTTP/2: a request sent with prior
+knowledge (h2c) is answered `505 HTTP Version Not Supported` and logged
+as `HTTP/2.0`. A proxy in front of them must talk HTTP/1.1 to them.
+
 ## Per listener
 
 `[access_log.redirect]`, `[access_log.admin]` and

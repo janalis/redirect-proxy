@@ -32,10 +32,17 @@ pub fn header(
   name: String,
 ) -> Result(String, Nil)
 
-/// The protocol of the request this process handles (`HTTP/1.0` or
-/// `HTTP/1.1`), as the redirect listener read it.
+/// The protocol of the request this process handles (`HTTP/1.0`,
+/// `HTTP/1.1` or `HTTP/2.0`), as the redirect listener read it or
+/// `http2_request` noted it. The admin and API listeners' HTTP/1 requests
+/// are all `HTTP/1.1`: mist does not tell 1.0 from 1.1.
 @external(erlang, "redirect_proxy_access_ffi", "protocol")
 pub fn protocol() -> String
+
+/// Whether a request to a mist listener (admin, API) came over HTTP/2.
+/// Notes it for `protocol` when it did.
+@external(erlang, "redirect_proxy_access_ffi", "http2_request")
+pub fn http2_request(connection: mist.Connection) -> Bool
 
 // --- escaping ---------------------------------------------------------------
 

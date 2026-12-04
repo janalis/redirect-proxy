@@ -4,7 +4,7 @@
          raw_exchange/2, session/3, paced_session/4, half_closed/3, reset_after/3, upload/4, parse_outcome/1,
          trickle/3, open/1, send/2, read/2, read_until/3, close/1, connection_process/1, poke/1,
          start_capped/2, hibernated/1, reductions/1, suspend/1, resume/1, queued/1,
-         shrink_warned/0, warned_size/0]).
+         shrink_warned/0, warned_size/0, h2_request/3, h2_status/1]).
 
 %% The warning timestamps of redirect_proxy_http as an older version of the
 %% module left them (two slots), and their size.
@@ -311,3 +311,26 @@ window_reset_regression() ->
         exit(Resetter, kill),
         [exit(Pid, kill) || Pid <- Workers]
     end.
+
+%% An HTTP/2 request with prior knowledge (h2c), in the chunks to send: the
+%% connection preface, an empty SETTINGS frame, then a HEADERS frame that
+%% ends stream 1 (mist reads one frame of each packet).
+h2_request(Authority, Method, Path) ->
+    {ok, {Block, _}} = hpack:encode([{<<":method">>, Method},
+                                     {<<":scheme">>, <<"http">>},
+                                     {<<":path">>, Path},
+                                     {<<":authority">>, Authority}],
+                                    hpack:new_context()),
+    [<<"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n">>,
+     <<0:24, 4:8, 0:8, 0:32>>,
+     <<(byte_size(Block)):24, 1:8, 5:8, 1:32, Block/binary>>].
+
+%% The :status of the response to stream 1 among the frames received, or -1
+%% when there is none (the connection was closed without one).
+h2_status(<<Len:24, 1:8, _Flags:8, _:1, 1:31, Block:Len/binary, _/binary>>) ->
+    {ok, {Headers, _}} = hpack:decode(Block, hpack:new_context()),
+    binary_to_integer(proplists:get_value(<<":status">>, Headers));
+h2_status(<<Len:24, _:8, _:8, _:32, _:Len/binary, Rest/binary>>) ->
+    h2_status(Rest);
+h2_status(_) ->
+    -1.
