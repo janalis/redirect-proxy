@@ -51,16 +51,16 @@ metrics and access logs.
 ## Performance
 
 <!-- benchmark:start -->
-Requests per second on a GitHub Actions Linux runner (4 vCPUs, 2 for the server) with 10,000 exact, 1,000 prefix and 500 regex rules, measured on 2026-12-04:
+Requests per second on a GitHub Actions Linux runner (4 vCPUs, 2 for the server) with 10,000 exact, 1,000 prefix and 500 regex rules, measured on 2026-12-07:
 
 | Server | Version | Exact | Prefix | Regex | Miss | Memory |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| redirect-proxy | 0.8.2 | 150.1 k | 133.1 k | 124.7 k | 141.3 k | 70 MiB |
-| nginx | 1.30.8 | 234.2 k | 229.2 k | 56.0 k | 64.6 k | 24 MiB |
-| HAProxy | 3.4.9 | 205.3 k | 189.8 k | 80.5 k | 78.6 k | 24 MiB |
-| Caddy | 2.11.9 | 11.7 k | 5.3 k | 11.1 k | 5.5 k | 131 MiB |
-| Traefik | 3.8.0 | 8.0 k | 22.3 k | 36.6 k | 3.5 k | 221 MiB |
-| Apache httpd | 2.4.71 | 111.2 k | 22.2 k | 18.6 k | 17.8 k | 27 MiB |
+| redirect-proxy | main (47ccf95) | 148.5 k | 132.5 k | 124.5 k | 141.3 k | 69 MiB |
+| nginx | 1.30.8 | 238.4 k | 228.4 k | 55.3 k | 64.1 k | 24 MiB |
+| HAProxy | 3.4.9 | 206.9 k | 190.0 k | 79.8 k | 78.1 k | 24 MiB |
+| Caddy | 2.11.9 | 16.3 k | 5.6 k | 13.0 k | 5.9 k | 134 MiB |
+| Traefik | 3.8.0 | 3.4 k | 22.4 k | 50.0 k | 3.6 k | 214 MiB |
+| Apache httpd | 2.4.71 | 113.8 k | 22.2 k | 18.7 k | 17.9 k | 27 MiB |
 
 Updated every week from the *Benchmark* workflow. See [Performance](https://janalis.github.io/redirect-proxy/guide/performance#compared-with-other-servers) for the method, latencies and configurations.
 <!-- benchmark:end -->
