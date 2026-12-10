@@ -38,9 +38,20 @@ RUN scripts/bundle.sh "${VERSION}" container --with-erts \
 # --- runtime ----------------------------------------------------------------
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 
+# Fail the build when the two stages run different Alpine releases (see the
+# header): Dependabot bumps each base image on its own.
+COPY --from=build /etc/alpine-release /tmp/build-alpine-release
+
 # The pinned digest lags Alpine's security releases (OpenSSL, BusyBox):
 # upgrade its packages so the image ships them, as the Trivy gate expects.
-RUN apk upgrade --no-cache \
+RUN build="$(cut -d. -f1,2 /tmp/build-alpine-release)" \
+ && runtime="$(cut -d. -f1,2 /etc/alpine-release)" \
+ && if [ "${build}" != "${runtime}" ]; then \
+      echo "runtime Alpine ${runtime} differs from the erlang image's Alpine ${build}: bump both FROM lines together" >&2; \
+      exit 1; \
+    fi \
+ && rm /tmp/build-alpine-release \
+ && apk upgrade --no-cache \
  && apk add --no-cache libstdc++ libgcc ncurses-libs openssl zlib lksctp-tools \
  && apk --purge del apk-tools \
  && addgroup -S -g 10001 redirect-proxy \

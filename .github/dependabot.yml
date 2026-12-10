@@ -18,6 +18,12 @@ updates:
     # leads to a release instead of waiting for the next feat or fix
     commit-message:
       prefix: deps
+    # The runtime Alpine release must equal the erlang image's (Dockerfile
+    # guard): take its digest updates only, and bump its release by hand in
+    # the erlang PR that moves to a new Alpine.
+    ignore:
+      - dependency-name: alpine
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   # the documentation site (VitePress, Playwright for its screenshots)
   - package-ecosystem: npm
