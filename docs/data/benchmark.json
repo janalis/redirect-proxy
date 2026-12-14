@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-11",
-  "commit": "ba52ba2",
+  "date": "2026-12-14",
+  "commit": "603be41",
   "runner": {
     "host": "GitHub Actions Linux runner",
     "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -43,46 +43,46 @@
     {
       "key": "redirect-proxy",
       "name": "redirect-proxy",
-      "image": "ghcr.io/janalis/redirect-proxy:0.8.3",
-      "version": "0.8.3",
-      "digest": "sha256:f438c4722f7c17e41a17cbea9d5438f13133b976b7d474cafbda7bf96c2b48fc",
+      "image": "ghcr.io/janalis/redirect-proxy:dev",
+      "version": "main (603be41)",
+      "digest": "",
       "notes": [],
-      "startup_ms": 1163,
+      "startup_ms": 1088,
       "scenarios": {
         "exact": {
-          "rps": 142444,
-          "p50_ms": 0.667,
-          "p99_ms": 1.332,
-          "p999_ms": 1.888,
-          "max_ms": 13.746,
+          "rps": 141798,
+          "p50_ms": 0.672,
+          "p99_ms": 1.333,
+          "p999_ms": 1.878,
+          "max_ms": 18.019,
           "errors": 0
         },
         "prefix": {
-          "rps": 127693,
-          "p50_ms": 0.748,
-          "p99_ms": 1.486,
-          "p999_ms": 2.108,
-          "max_ms": 7.584,
+          "rps": 126680,
+          "p50_ms": 0.752,
+          "p99_ms": 1.499,
+          "p999_ms": 2.528,
+          "max_ms": 16.669,
           "errors": 0
         },
         "regex": {
-          "rps": 118942,
-          "p50_ms": 0.807,
-          "p99_ms": 1.6,
-          "p999_ms": 2.388,
-          "max_ms": 10.819,
+          "rps": 115287,
+          "p50_ms": 0.832,
+          "p99_ms": 1.651,
+          "p999_ms": 2.455,
+          "max_ms": 9.783,
           "errors": 0
         },
         "miss": {
-          "rps": 136618,
-          "p50_ms": 0.697,
-          "p99_ms": 1.384,
-          "p999_ms": 2.073,
-          "max_ms": 9.278,
+          "rps": 132614,
+          "p50_ms": 0.717,
+          "p99_ms": 1.439,
+          "p999_ms": 2.224,
+          "max_ms": 10.631,
           "errors": 0
         }
       },
-      "memory_mib": 67.5,
+      "memory_mib": 68.2,
       "idle_cpu_pct": 0.0,
       "status": "ok"
     },
@@ -91,42 +91,42 @@
       "name": "nginx",
       "image": "nginx:stable",
       "version": "1.30.9",
-      "digest": "sha256:088bc2f2861b61e57216d337d36b6efc308f17946fb3fcbe547e0e809e562e03",
+      "digest": "sha256:2ece2c0e9b7e6585b9877609bb3d843d8fd336abc61a05b5b11661e313fdc442",
       "notes": [
         "exact rules in a `map` (hash), prefix rules are `^~` locations with one `rewrite` each, regex rules are `~` locations"
       ],
-      "startup_ms": 245,
+      "startup_ms": 237,
       "scenarios": {
         "exact": {
-          "rps": 232044,
-          "p50_ms": 0.392,
-          "p99_ms": 0.649,
-          "p999_ms": 2.268,
-          "max_ms": 15.985,
+          "rps": 227391,
+          "p50_ms": 0.399,
+          "p99_ms": 0.644,
+          "p999_ms": 2.215,
+          "max_ms": 15.41,
           "errors": 0
         },
         "prefix": {
-          "rps": 226450,
-          "p50_ms": 0.398,
-          "p99_ms": 0.727,
-          "p999_ms": 1.974,
-          "max_ms": 21.468,
+          "rps": 222346,
+          "p50_ms": 0.399,
+          "p99_ms": 0.635,
+          "p999_ms": 2.302,
+          "max_ms": 11.081,
           "errors": 0
         },
         "regex": {
-          "rps": 54801,
-          "p50_ms": 1.025,
-          "p99_ms": 7.067,
-          "p999_ms": 8.641,
-          "max_ms": 10.978,
+          "rps": 53452,
+          "p50_ms": 1.048,
+          "p99_ms": 7.089,
+          "p999_ms": 8.882,
+          "max_ms": 11.04,
           "errors": 0
         },
         "miss": {
-          "rps": 63744,
-          "p50_ms": 0.98,
-          "p99_ms": 7.006,
-          "p999_ms": 8.627,
-          "max_ms": 10.601,
+          "rps": 61931,
+          "p50_ms": 0.795,
+          "p99_ms": 6.806,
+          "p999_ms": 8.735,
+          "max_ms": 12.998,
           "errors": 0
         }
       },
@@ -143,42 +143,42 @@
       "notes": [
         "`map_str` for exact rules, `map_beg` for prefix rules, `map_regm` for regex rules"
       ],
-      "startup_ms": 232,
+      "startup_ms": 239,
       "scenarios": {
         "exact": {
-          "rps": 204610,
-          "p50_ms": 0.453,
-          "p99_ms": 0.967,
-          "p999_ms": 1.553,
-          "max_ms": 7.274,
+          "rps": 200138,
+          "p50_ms": 0.462,
+          "p99_ms": 0.991,
+          "p999_ms": 1.633,
+          "max_ms": 14.561,
           "errors": 0
         },
         "prefix": {
-          "rps": 187348,
-          "p50_ms": 0.502,
-          "p99_ms": 1.063,
-          "p999_ms": 2.119,
-          "max_ms": 7.977,
+          "rps": 186996,
+          "p50_ms": 0.501,
+          "p99_ms": 1.069,
+          "p999_ms": 2.642,
+          "max_ms": 7.403,
           "errors": 0
         },
         "regex": {
-          "rps": 78583,
-          "p50_ms": 1.263,
-          "p99_ms": 1.458,
-          "p999_ms": 2.564,
-          "max_ms": 8.772,
+          "rps": 78752,
+          "p50_ms": 1.26,
+          "p99_ms": 1.439,
+          "p999_ms": 2.547,
+          "max_ms": 10.762,
           "errors": 0
         },
         "miss": {
-          "rps": 76477,
-          "p50_ms": 1.301,
-          "p99_ms": 1.439,
-          "p999_ms": 2.503,
-          "max_ms": 10.238,
+          "rps": 76686,
+          "p50_ms": 1.295,
+          "p99_ms": 1.515,
+          "p999_ms": 2.466,
+          "max_ms": 11.419,
           "errors": 0
         }
       },
-      "memory_mib": 24.1,
+      "memory_mib": 23.9,
       "idle_cpu_pct": 0.0,
       "status": "ok"
     },
@@ -191,42 +191,42 @@
       "notes": [
         "exact rules in a `map`, prefix rules are `handle_path` blocks, regex rules are `path_regexp` matchers"
       ],
-      "startup_ms": 475,
+      "startup_ms": 471,
       "scenarios": {
         "exact": {
-          "rps": 11386,
-          "p50_ms": 7.684,
-          "p99_ms": 25.088,
-          "p999_ms": 31.113,
-          "max_ms": 43.134,
+          "rps": 11194,
+          "p50_ms": 7.789,
+          "p99_ms": 25.573,
+          "p999_ms": 32.701,
+          "max_ms": 38.499,
           "errors": 0
         },
         "prefix": {
-          "rps": 5125,
-          "p50_ms": 18.211,
-          "p99_ms": 45.436,
-          "p999_ms": 56.307,
-          "max_ms": 72.805,
+          "rps": 5079,
+          "p50_ms": 18.342,
+          "p99_ms": 46.156,
+          "p999_ms": 55.335,
+          "max_ms": 62.801,
           "errors": 0
         },
         "regex": {
-          "rps": 10844,
-          "p50_ms": 7.855,
-          "p99_ms": 30.456,
-          "p999_ms": 36.971,
-          "max_ms": 46.45,
+          "rps": 10460,
+          "p50_ms": 8.036,
+          "p99_ms": 31.767,
+          "p999_ms": 38.671,
+          "max_ms": 46.865,
           "errors": 0
         },
         "miss": {
-          "rps": 5348,
-          "p50_ms": 17.375,
-          "p99_ms": 44.474,
-          "p999_ms": 51.956,
-          "max_ms": 60.49,
+          "rps": 5162,
+          "p50_ms": 18.112,
+          "p99_ms": 44.927,
+          "p999_ms": 52.766,
+          "max_ms": 61.877,
           "errors": 0
         }
       },
-      "memory_mib": 132.7,
+      "memory_mib": 132.9,
       "idle_cpu_pct": 0.0,
       "status": "ok"
     },
@@ -235,47 +235,47 @@
       "name": "Traefik",
       "image": "traefik:v3",
       "version": "3.8.2",
-      "digest": "sha256:dfa0119fead67882b18e8395ddd0087434c2a7a4bd09352c5bc363072d4075ba",
+      "digest": "sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267",
       "notes": [
         "one router (`Path`, `PathPrefix` or `PathRegexp`) and one `redirectRegex` middleware per rule; `redirectRegex` only answers 301 or 302",
         "answers 301 instead of 308 for the regex rule"
       ],
-      "startup_ms": 1721,
+      "startup_ms": 1833,
       "scenarios": {
         "exact": {
-          "rps": 6599,
-          "p50_ms": 13.631,
-          "p99_ms": 46.058,
-          "p999_ms": 61.792,
-          "max_ms": 72.457,
+          "rps": 19720,
+          "p50_ms": 3.807,
+          "p99_ms": 20.906,
+          "p999_ms": 25.104,
+          "max_ms": 31.2,
           "errors": 0
         },
         "prefix": {
-          "rps": 28061,
-          "p50_ms": 2.825,
-          "p99_ms": 14.189,
-          "p999_ms": 17.577,
-          "max_ms": 20.874,
+          "rps": 18725,
+          "p50_ms": 4.216,
+          "p99_ms": 21.116,
+          "p999_ms": 25.301,
+          "max_ms": 31.229,
           "errors": 0
         },
         "regex": {
-          "rps": 40725,
-          "p50_ms": 1.969,
-          "p99_ms": 9.539,
-          "p999_ms": 12.079,
-          "max_ms": 16.115,
+          "rps": 75260,
+          "p50_ms": 1.058,
+          "p99_ms": 5.683,
+          "p999_ms": 7.648,
+          "max_ms": 13.189,
           "errors": 0
         },
         "miss": {
-          "rps": 3444,
-          "p50_ms": 26.56,
-          "p99_ms": 73.448,
-          "p999_ms": 90.179,
-          "max_ms": 106.955,
+          "rps": 3266,
+          "p50_ms": 28.164,
+          "p99_ms": 77.539,
+          "p999_ms": 96.096,
+          "max_ms": 109.959,
           "errors": 0
         }
       },
-      "memory_mib": 216.7,
+      "memory_mib": 220.2,
       "idle_cpu_pct": 0.0,
       "status": "ok"
     },
@@ -284,46 +284,46 @@
       "name": "Apache httpd",
       "image": "httpd:2.4",
       "version": "2.4.72",
-      "digest": "sha256:4824ff345b79cc64bcbde06c90f01437cd1bf3bb017d50b407080c873a3a95a5",
+      "digest": "sha256:9cf7522cf82993ba13c53f0a81ff3b4fff5ae2a7e50daaa95421fbf13f8ec82f",
       "notes": [
         "exact rules in a `RewriteMap txt:` (cached), prefix and regex rules are `RewriteRule` regexes, tried in order; worker MPM (the event MPM drops keep-alive connections under this load)"
       ],
-      "startup_ms": 118,
+      "startup_ms": 130,
       "scenarios": {
         "exact": {
-          "rps": 112285,
-          "p50_ms": 0.873,
-          "p99_ms": 1.88,
-          "p999_ms": 2.887,
-          "max_ms": 30.394,
+          "rps": 109735,
+          "p50_ms": 0.892,
+          "p99_ms": 1.925,
+          "p999_ms": 3.218,
+          "max_ms": 23.279,
           "errors": 0
         },
         "prefix": {
-          "rps": 21890,
-          "p50_ms": 4.499,
-          "p99_ms": 10.466,
-          "p999_ms": 12.703,
-          "max_ms": 29.593,
+          "rps": 21336,
+          "p50_ms": 4.609,
+          "p99_ms": 10.764,
+          "p999_ms": 13.229,
+          "max_ms": 59.257,
           "errors": 0
         },
         "regex": {
-          "rps": 18533,
-          "p50_ms": 5.276,
-          "p99_ms": 12.18,
-          "p999_ms": 15.21,
-          "max_ms": 31.973,
+          "rps": 18226,
+          "p50_ms": 5.374,
+          "p99_ms": 12.468,
+          "p999_ms": 16.017,
+          "max_ms": 48.533,
           "errors": 0
         },
         "miss": {
-          "rps": 17915,
-          "p50_ms": 5.462,
-          "p99_ms": 12.67,
-          "p999_ms": 15.903,
-          "max_ms": 61.021,
+          "rps": 17627,
+          "p50_ms": 5.555,
+          "p99_ms": 12.85,
+          "p999_ms": 16.687,
+          "max_ms": 45.699,
           "errors": 0
         }
       },
-      "memory_mib": 26.9,
+      "memory_mib": 27.0,
       "idle_cpu_pct": 0.0,
       "status": "ok"
     }
