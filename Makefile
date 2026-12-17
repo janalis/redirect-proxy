@@ -104,7 +104,7 @@ deb: bundle ## Debian/Ubuntu package (Linux only; nfpm or Docker)
 	MAINTAINER="$(MAINTAINER)" scripts/package-deb.sh $(VERSION) $(ARCH) dist/redirect-proxy-$(VERSION)-$(TARGET)
 
 docker: ## Build the container image
-	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) -t $(IMAGE):dev .
+	docker build --build-arg VERSION=$(VERSION) --build-arg PACKAGES_REFRESH=$$(date -u +%F) -t $(IMAGE):$(VERSION) -t $(IMAGE):dev .
 
 docker-run: docker ## Run the container image locally
 	docker run --rm -p 8080:8080 -p 127.0.0.1:8081:8081 \
