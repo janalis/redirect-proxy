@@ -242,7 +242,9 @@ jobs:
           platforms: linux/amd64
           load: true
           push: false
-          build-args: VERSION=${{ needs.meta.outputs.version }}
+          build-args: |
+            VERSION=${{ needs.meta.outputs.version }}
+            PACKAGES_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
           tags: redirect-proxy:scan-amd64
           cache-from: type=gha
       - name: Scan the amd64 image
@@ -259,7 +261,9 @@ jobs:
           platforms: linux/arm64
           load: true
           push: false
-          build-args: VERSION=${{ needs.meta.outputs.version }}
+          build-args: |
+            VERSION=${{ needs.meta.outputs.version }}
+            PACKAGES_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
           tags: redirect-proxy:scan-arm64
           cache-from: type=gha
       - name: Scan the arm64 image
@@ -275,7 +279,9 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          build-args: VERSION=${{ needs.meta.outputs.version }}
+          build-args: |
+            VERSION=${{ needs.meta.outputs.version }}
+            PACKAGES_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
           tags: ${{ steps.docker-meta.outputs.tags }}
           labels: ${{ steps.docker-meta.outputs.labels }}
           sbom: true

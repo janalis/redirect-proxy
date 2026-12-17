@@ -44,6 +44,10 @@ COPY --from=build /etc/alpine-release /tmp/build-alpine-release
 
 # The pinned digest lags Alpine's security releases (OpenSSL, BusyBox):
 # upgrade its packages so the image ships them, as the Trivy gate expects.
+# A new PACKAGES_REFRESH value invalidates the cached layer below, which
+# would otherwise keep the packages of the build that first cached it: CI
+# and the release pass their run, `make docker` the day.
+ARG PACKAGES_REFRESH=
 RUN build="$(cut -d. -f1,2 /tmp/build-alpine-release)" \
  && runtime="$(cut -d. -f1,2 /etc/alpine-release)" \
  && if [ "${build}" != "${runtime}" ]; then \
