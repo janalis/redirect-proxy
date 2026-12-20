@@ -21,12 +21,13 @@ Merging that PR tags `vX.Y.Z` and publishes these artifacts:
   `manifest.toml`).
 - Multi-arch images `ghcr.io/janalis/redirect-proxy:{X.Y.Z,X.Y,X,latest}`,
   pushed only once every other artifact passed its tests, and scanned with
-  Trivy on both platforms before they are pushed. `latest` only moves to the
-  newest release: rebuilding an older tag leaves it alone. The published
-  `latest` image is rescanned every week, and an issue is opened when a
-  fixable vulnerability turns up. Another weekly job opens an issue when
-  newer versions of the locked Hex packages are available (Dependabot does
-  not support Gleam).
+  Trivy on both platforms before they are pushed. Each release run upgrades
+  the runtime image's Alpine packages afresh, never from the build cache.
+  `latest` only moves to the newest release: rebuilding an older tag leaves
+  it alone. The published `latest` image is rescanned every week, and an
+  issue is opened when a fixable vulnerability turns up. Another weekly job
+  opens an issue when newer versions of the locked Hex packages are
+  available (Dependabot does not support Gleam).
 - An updated Homebrew formula in `janalis/homebrew-tap`.
 
 ## Repository setup

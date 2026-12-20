@@ -197,7 +197,10 @@ jobs:
           context: .
           load: true
           tags: redirect-proxy:ci
-          build-args: VERSION=ci
+          # a fresh `apk upgrade` layer on every run (see the Dockerfile)
+          build-args: |
+            VERSION=ci
+            PACKAGES_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Smoke test
