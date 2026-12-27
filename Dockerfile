@@ -5,7 +5,7 @@
 # one of the erlang image: the bundled runtime links against its OpenSSL.
 
 # --- build ------------------------------------------------------------------
-FROM erlang:29.2.0-alpine@sha256:735d4cac5b1e8c6e048a3de69ccdea36d6e35c0683ae0a2de05cb40d3725422a AS build
+FROM erlang:29.2.0-alpine@sha256:463b431546b7383020e41774206aaa72b08317ed825b8c1cfc161dcaf8c4b32b AS build
 
 ARG GLEAM_VERSION=1.19.2
 # From the release's `.sha256` assets; update them with GLEAM_VERSION
@@ -36,7 +36,7 @@ RUN scripts/bundle.sh "${VERSION}" container --with-erts \
  && mv "dist/redirect-proxy-${VERSION}-container" /opt/redirect-proxy
 
 # --- runtime ----------------------------------------------------------------
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 # Fail the build when the two stages run different Alpine releases (see the
 # header): Dependabot bumps each base image on its own.
