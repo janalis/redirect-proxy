@@ -5,7 +5,7 @@
 # one of the erlang image: the bundled runtime links against its OpenSSL.
 
 # --- build ------------------------------------------------------------------
-FROM erlang:29.2.0-alpine@sha256:463b431546b7383020e41774206aaa72b08317ed825b8c1cfc161dcaf8c4b32b AS build
+FROM erlang:29.2.1-alpine@sha256:4457b77a9439da412df215c6d7945cdac6bc6a1deedcaea5034e93895e2e282c AS build
 
 ARG GLEAM_VERSION=1.19.2
 # From the release's `.sha256` assets; update them with GLEAM_VERSION
